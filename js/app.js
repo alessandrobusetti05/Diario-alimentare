@@ -36,6 +36,9 @@ async function chiediArchiviazionePersistente() {
 
 async function registraServiceWorker() {
   if (!('serviceWorker' in navigator)) return false;
+  // Alla primissima apertura non c'è ancora un service worker che controlla la pagina:
+  // in quel caso il suo arrivo non deve far ricaricare la pagina.
+  const avevaController = !!navigator.serviceWorker.controller;
   const reg = await navigator.serviceWorker.register('sw.js');
 
   // Mostra "Aggiorna ora" quando c'è una nuova versione in attesa
@@ -51,10 +54,10 @@ async function registraServiceWorker() {
     });
   });
 
-  // Quando la nuova versione prende il controllo, ricarica una sola volta
+  // Quando una nuova versione prende il posto di quella vecchia, ricarica una sola volta
   let ricaricato = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (ricaricato) return;
+    if (ricaricato || !avevaController) return;
     ricaricato = true;
     location.reload();
   });

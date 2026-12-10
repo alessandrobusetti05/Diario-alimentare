@@ -1,0 +1,176 @@
+{
+  "formato": "diario-piano",
+  "versione": 1,
+  "id": "piano-esempio",
+  "nome": "Piano di esempio (inventato)",
+  "validoDal": "2026-01-01",
+  "validoAl": "2026-12-31",
+  "obiettivo": null,
+  "note": [
+    "Questo piano è inventato e serve solo a provare l'app. Le grammature non sono un consiglio alimentare.",
+    "Bevi almeno 1,5-2 litri di acqua al giorno."
+  ],
+  "sostituzioni": [
+    "80g di pasta = 80g di riso = 100g di pane = 300g di patate",
+    "1 cucchiaino di olio = 1 cucchiaio di Grana"
+  ],
+  "pasti": [
+    {
+      "id": "colazione", "nome": "Colazione", "momento": "colazione",
+      "opzioni": [
+        { "id": "A", "nome": "Latte, biscotti e frutta", "parti": [
+          { "scelte": [ { "nome": "Latte", "voci": [ { "alimento": "latte-ps", "grammi": 200 } ] } ] },
+          { "scelte": [ { "nome": "Biscotti secchi", "voci": [ { "alimento": "biscotti-secchi", "grammi": [40, 50] } ] } ] },
+          { "ruolo": "frutta", "scelte": [
+            { "nome": "1 banana", "voci": [ { "alimento": "banana", "pezzi": 1 } ] },
+            { "nome": "Frutta di stagione", "voci": [ { "alimento": "frutta-fresca", "grammi": 150 } ] }
+          ] }
+        ] },
+        { "id": "B", "nome": "Yogurt con miele e avena", "parti": [
+          { "scelte": [ { "nome": "Yogurt greco", "voci": [ { "alimento": "yogurt-greco", "grammi": 150 } ] } ] },
+          { "scelte": [ { "nome": "Miele", "voci": [ { "alimento": "miele", "pezzi": 1, "nota": "1 cucchiaino" } ] } ] },
+          { "scelte": [ { "nome": "Fiocchi d'avena", "voci": [ { "alimento": "fiocchi-avena", "grammi": 30 } ] } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "spuntino-1", "nome": "Spuntino mattutino 1", "momento": "spuntino",
+      "opzioni": [
+        { "id": "A", "nome": "Frutta", "parti": [ { "scelte": [ { "nome": "Frutta di stagione", "voci": [ { "alimento": "frutta-fresca", "grammi": 150 } ] } ] } ] },
+        { "id": "B", "nome": "Cracker", "parti": [ { "scelte": [ { "nome": "1 pacchetto", "voci": [ { "alimento": "cracker", "pezzi": 1 } ] } ] } ] },
+        { "id": "C", "nome": "Frutta secca", "parti": [ { "scelte": [ { "nome": "Mix", "voci": [ { "alimento": "frutta-secca-mix", "grammi": [20, 30] } ] } ] } ] }
+      ]
+    },
+    {
+      "id": "spuntino-2", "nome": "Spuntino mattutino 2", "momento": "spuntino",
+      "nota": "Scegli un'opzione diversa dallo spuntino 1.",
+      "opzioni": [
+        { "id": "A", "nome": "Frutta", "parti": [ { "scelte": [ { "nome": "Frutta di stagione", "voci": [ { "alimento": "frutta-fresca", "grammi": 150 } ] } ] } ] },
+        { "id": "B", "nome": "Cracker", "parti": [ { "scelte": [ { "nome": "1 pacchetto", "voci": [ { "alimento": "cracker", "pezzi": 1 } ] } ] } ] },
+        { "id": "C", "nome": "Frutta secca", "parti": [ { "scelte": [ { "nome": "Mix", "voci": [ { "alimento": "frutta-secca-mix", "grammi": [20, 30] } ] } ] } ] }
+      ]
+    },
+    {
+      "id": "pranzo", "nome": "Pranzo", "momento": "pranzo",
+      "opzioni": [
+        { "id": "1", "nome": "Legumi", "parti": [
+          { "ruolo": "carboidrati", "scelte": [
+            { "id": "pasta", "nome": "Pasta/riso", "voci": [ { "alimento": "pasta", "grammi": [80, 90], "nota": "peso da crudo" } ] },
+            { "id": "pane", "nome": "Pane", "categorie": ["pane"], "voci": [ { "alimento": "pane", "grammi": 100 } ] },
+            { "id": "patate", "nome": "Patate", "categorie": ["patate"], "voci": [ { "alimento": "patate", "grammi": 300 } ] }
+          ] },
+          { "ruolo": "proteine", "scelte": [
+            { "nome": "Legumi in scatola", "categorie": ["legumi"], "voci": [ { "alimento": "legumi-scatola", "grammi": 150 } ] },
+            { "nome": "Legumi secchi", "categorie": ["legumi"], "voci": [ { "alimento": "legumi-secchi", "grammi": 50 } ] }
+          ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 10, "nota": "2 cucchiaini" } ] } ] }
+        ] },
+        { "id": "2", "nome": "Pollo o tacchino", "parti": [
+          { "ruolo": "carboidrati", "scelte": [
+            { "id": "pasta", "nome": "Pasta/riso", "voci": [ { "alimento": "pasta", "grammi": [80, 90] } ] },
+            { "id": "pane", "nome": "Pane", "categorie": ["pane"], "voci": [ { "alimento": "pane", "grammi": 100 } ] }
+          ] },
+          { "ruolo": "proteine", "scelte": [ { "nome": "Petto di pollo/tacchino", "categorie": ["carne-bianca"], "voci": [ { "alimento": "pollo-tacchino", "grammi": [120, 150] } ] } ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": [5, 10] } ] } ] }
+        ] },
+        { "id": "3", "nome": "Uova", "parti": [
+          { "ruolo": "carboidrati", "scelte": [
+            { "id": "pane", "nome": "Pane", "categorie": ["pane"], "voci": [ { "alimento": "pane", "grammi": 100 } ] },
+            { "id": "patate", "nome": "Patate", "categorie": ["patate"], "voci": [ { "alimento": "patate", "grammi": 300 } ] }
+          ] },
+          { "ruolo": "proteine", "scelte": [ { "nome": "2 uova", "categorie": ["uova"], "voci": [ { "alimento": "uovo", "pezzi": 2 } ] } ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 10 } ] } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "pranzo-giovedi", "nome": "Pranzo", "momento": "pranzo",
+      "nota": "Menù del giovedì.",
+      "opzioni": [
+        { "id": "1", "nome": "Pasta al tonno", "parti": [
+          { "ruolo": "carboidrati", "scelte": [ { "id": "pasta", "nome": "Pasta", "voci": [ { "alimento": "pasta", "grammi": 80 } ] } ] },
+          { "ruolo": "proteine", "scelte": [ { "nome": "Tonno al naturale", "categorie": ["pesce"], "voci": [ { "alimento": "tonno-naturale", "grammi": 80 } ] } ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 10 } ] } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "merenda", "nome": "Spuntino pomeridiano", "momento": "spuntino",
+      "opzioni": [
+        { "id": "A", "nome": "Yogurt e frutti di bosco", "parti": [
+          { "scelte": [
+            { "nome": "Yogurt greco", "voci": [ { "alimento": "yogurt-greco", "grammi": 150 } ] },
+            { "nome": "Skyr", "voci": [ { "alimento": "skyr", "pezzi": 1, "nota": "1 vasetto" } ] }
+          ] },
+          { "scelte": [ { "nome": "Frutti di bosco", "voci": [ { "alimento": "frutti-bosco", "grammi": [80, 100] } ] } ] }
+        ] },
+        { "id": "B", "nome": "Pane e marmellata", "parti": [
+          { "scelte": [ { "nome": "Pane con marmellata", "voci": [ { "alimento": "pane", "grammi": 40 }, { "alimento": "marmellata", "pezzi": 2, "nota": "2 cucchiaini" } ] } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "pre-allenamento", "nome": "Pre-allenamento", "momento": "spuntino", "condizione": "allenamento",
+      "nota": "Solo nei giorni di allenamento, mezz'ora prima.",
+      "opzioni": [
+        { "id": "A", "nome": "Banana", "parti": [ { "scelte": [ { "nome": "1 banana", "voci": [ { "alimento": "banana", "pezzi": 1 } ] } ] } ] }
+      ]
+    },
+    {
+      "id": "cena", "nome": "Cena", "momento": "cena",
+      "opzioni": [
+        { "id": "1", "nome": "Pesce", "parti": [
+          { "ruolo": "carboidrati", "scelte": [
+            { "id": "pane", "nome": "Pane", "categorie": ["pane"], "voci": [ { "alimento": "pane", "grammi": 80 } ] },
+            { "id": "patate", "nome": "Patate", "categorie": ["patate"], "voci": [ { "alimento": "patate", "grammi": 250 } ] }
+          ] },
+          { "ruolo": "proteine", "scelte": [
+            { "nome": "Orata/branzino", "categorie": ["pesce"], "voci": [ { "alimento": "orata", "grammi": [150, 200] } ] },
+            { "nome": "Salmone", "categorie": ["pesce"], "voci": [ { "alimento": "salmone", "grammi": 120 } ] }
+          ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 10 } ] } ] }
+        ] },
+        { "id": "2", "nome": "Mozzarella", "parti": [
+          { "ruolo": "carboidrati", "scelte": [ { "id": "pane", "nome": "Pane", "categorie": ["pane"], "voci": [ { "alimento": "pane", "grammi": 80 } ] } ] },
+          { "ruolo": "proteine", "scelte": [ { "nome": "Mozzarella light", "categorie": ["formaggio"], "voci": [ { "alimento": "mozzarella-light", "grammi": 100 } ] } ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 5 } ] } ] }
+        ] },
+        { "id": "3", "nome": "Carne rossa", "parti": [
+          { "ruolo": "carboidrati", "scelte": [ { "id": "patate", "nome": "Patate", "categorie": ["patate"], "voci": [ { "alimento": "patate", "grammi": 250 } ] } ] },
+          { "ruolo": "proteine", "scelte": [ { "nome": "Carne rossa magra", "categorie": ["carne-rossa"], "voci": [ { "alimento": "carne-rossa", "grammi": 120 } ] } ] },
+          { "ruolo": "verdura", "scelte": [ { "nome": "Verdura consentita", "voci": [ { "alimento": "verdura", "libera": true } ] } ] },
+          { "ruolo": "olio", "scelte": [ { "nome": "Olio EVO", "voci": [ { "alimento": "olio-evo", "grammi": 10 } ] } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "cena-libera", "nome": "Cena", "momento": "cena",
+      "nota": "Pasto libero: la stima è modificabile.",
+      "opzioni": [
+        { "id": "P", "nome": "Pizza o pasto libero", "parti": [ { "scelte": [ { "nome": "1 pizza margherita (stima)", "voci": [ { "alimento": "pizza", "pezzi": 1 } ] } ] } ] }
+      ]
+    }
+  ],
+  "giornate": [
+    { "id": "normale", "nome": "Normale", "pasti": ["colazione", "spuntino-1", "spuntino-2", "pranzo", "merenda", "pre-allenamento", "cena"] },
+    { "id": "giovedi", "nome": "Giovedì", "auto": { "giorni": [4] }, "pasti": ["colazione", "spuntino-1", "spuntino-2", "pranzo-giovedi", "merenda", "pre-allenamento", "cena"] },
+    { "id": "libero", "nome": "Pasto libero", "auto": { "giorni": [0] }, "pasti": ["colazione", "spuntino-1", "spuntino-2", "pranzo", "merenda", "cena-libera"] }
+  ],
+  "regole": [
+    { "tipo": "frequenza", "nome": "Pesce", "categoria": "pesce", "min": 2, "max": 3, "conta": "volte" },
+    { "tipo": "frequenza", "nome": "Legumi", "categoria": "legumi", "min": 2, "max": 4, "conta": "volte" },
+    { "tipo": "frequenza", "nome": "Carne bianca", "categoria": "carne-bianca", "max": 3, "conta": "volte" },
+    { "tipo": "frequenza", "nome": "Carne rossa", "categoria": "carne-rossa", "max": 1, "conta": "volte" },
+    { "tipo": "frequenza", "nome": "Formaggio", "categoria": "formaggio", "max": 2, "conta": "volte" },
+    { "tipo": "frequenza", "nome": "Uova", "categoria": "uova", "max": 4, "conta": "pezzi" },
+    { "tipo": "nonInsieme", "nome": "Non pane/patate sia a pranzo sia a cena",
+      "gruppi": [ { "momento": "pranzo", "categorie": ["pane", "patate"] }, { "momento": "cena", "categorie": ["pane", "patate"] } ] },
+    { "tipo": "diversi", "nome": "Spuntini mattutini diversi", "pasti": ["spuntino-1", "spuntino-2"] }
+  ]
+}

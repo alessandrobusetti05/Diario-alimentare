@@ -1,11 +1,11 @@
 {
   "name": "diario-alimentare",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "PWA per registrare i pasti seguendo il piano alimentare. Dati solo sul telefono.",
   "type": "module",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/*.test.mjs\""
   }
 }

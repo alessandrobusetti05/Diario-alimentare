@@ -1,6 +1,6 @@
 // Service worker: salva i file dell'app sul telefono così funziona anche senza rete.
 // IMPORTANTE: a ogni rilascio aumentare VERSIONE, altrimenti i telefoni tengono i file vecchi.
-const VERSIONE = '0.0.1';
+const VERSIONE = '0.0.2';
 const CACHE = 'diario-' + VERSIONE;
 
 // Tutti i file necessari per aprire l'app offline (percorsi relativi: funziona anche in /nome-repo/).

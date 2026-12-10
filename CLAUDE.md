@@ -16,7 +16,8 @@ Web app (PWA) per iPhone per registrare i pasti seguendo il piano della propria 
 - Obbligatori: export/import JSON e backup facile. Chiedere `navigator.storage.persist()`.
 - Quantità flessibili: grammi, porzioni, stima a occhio. Ogni voce è "pesata" o "stimata".
 - Import del piano da PDF con pdf.js in locale, parser su misura per il formato della nutrizionista (tutti gli utenti previsti seguono la stessa). Nel codice non scrivere mai nome, telefono o email della nutrizionista: intestazioni e piè di pagina si riconoscono con schemi generici. Le righe non riconosciute vanno segnalate, mai ignorate. Revisione nell'editor del piano.
-- Lo schema JSON del piano è il contratto tra editor, import PDF, lista spesa e calcoli.
+- Lo schema JSON del piano è il contratto tra editor, import PDF, lista spesa e calcoli: è descritto in `schema/piano.md` e controllato da `js/core/schema.js`. Calcoli in `js/core/calcoli.js` (funzioni pure, testabili con Node).
+- Il piano reale si genera in `privato/` (ignorata da Git) con `node privato/genera-piano-2026-09.mjs`. Il test `tests/prototipo.test.mjs` lo confronta con il prototipo e viene saltato se i file privati mancano.
 - Scanner codici a barre con libreria JS (su iOS Safari non esiste BarcodeDetector).
 - Notifiche: rimandate, non implementarle.
 - Hosting: GitHub Pages.
