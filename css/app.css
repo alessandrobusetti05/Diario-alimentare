@@ -48,7 +48,7 @@ h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-bet
 .card .note { margin: 0 0 10px; }
 
 /* Messaggi */
-.msg { position: relative; border-radius: 12px; padding: 10px 40px 10px 12px; margin-bottom: 10px; font-size: 14px; }
+.msg { position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 4; box-shadow: 0 4px 14px #0002; border-radius: 12px; padding: 10px 40px 10px 12px; margin-bottom: 10px; font-size: 14px; }
 .msg p { margin: 0; font-weight: 600; }
 .msg ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .msg.ok { background: var(--okbg); color: var(--acc); }
@@ -175,3 +175,61 @@ nav .on { background: var(--acc2); color: var(--acc); font-weight: 700; }
 /* Avviso di aggiornamento */
 .aggiorna { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--acc); color: var(--acct); padding: max(10px, env(safe-area-inset-top)) 16px 10px; font-size: 14px; }
 .aggiorna[hidden] { display: none; }
+
+/* ---------- Conta macro (v0.2) ---------- */
+
+/* Anello delle calorie */
+.anello-riga { display: flex; align-items: center; gap: 18px; }
+.anello { position: relative; width: 132px; height: 132px; flex: none; }
+.anello svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anello circle { fill: none; stroke-width: 11; }
+.anello .fondo { stroke: var(--line); }
+.anello .pieno { stroke: var(--acc); stroke-linecap: round; transition: stroke-dashoffset .3s; }
+.hero.over .anello .pieno { stroke: var(--warn); }
+.anello-testo { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.anello-testo b { font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.hero.over .anello-testo b { color: var(--warn); }
+.anello-dati { display: grid; gap: 10px; flex: 1; }
+.anello-dati small { display: block; }
+.anello-dati b { font-size: 20px; }
+.medie { grid-template-columns: repeat(4, 1fr); margin-top: 4px; }
+
+/* Sezioni dei pasti */
+.sh .piu { width: 38px; height: 38px; border-radius: 50%; background: var(--acc); color: var(--acct); font-size: 24px; line-height: 36px; text-align: center; flex: none; font-weight: 600; }
+.voci { border-top: 1px solid var(--line); }
+.voce, .ris { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; min-height: 52px; }
+.voce + .voce { border-top: 1px solid var(--line); }
+.vt { flex: 1; min-width: 0; }
+.vt b { display: block; font-size: 15px; font-weight: 500; }
+.vt small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vk { font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.azioni { border-top: 1px solid var(--line); padding: 0 14px 10px; }
+.azioni .link-sm { display: inline-block; margin: 10px 16px 0 0; }
+.riga-form { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.btn-sm.pieno { background: var(--acc); color: var(--acct); padding: 10px 14px; }
+
+/* Pannello "+" a tutto schermo */
+.pannello { padding-bottom: 20px; }
+.pt { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.pt h2 { margin: 0; font-size: 18px; }
+.pannello input[type=search] { margin-bottom: 4px; }
+.pannello .two { margin: 10px 0; }
+.risultati { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.risultati h4 { margin: 0; padding: 10px 14px 4px; font-size: 12.5px; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; border-top: 1px solid var(--line); }
+.risultati h4:first-child { border-top: 0; }
+.ris + .ris { border-top: 1px solid var(--line); }
+.ris .vk small { font-weight: 400; }
+.risultati .btn { margin: 0 14px 14px; }
+.vuoto { color: var(--mut); padding: 14px; margin: 0; font-size: 14px; }
+.nome-alimento { margin-bottom: 2px; }
+.form h4 { margin: 8px 0 0; font-size: 13px; color: var(--mut); }
+.form .lab { display: block; font-size: 12.5px; color: var(--mut); }
+.form .lab input { margin-top: 3px; }
+.stretto { margin: 0 !important; }
+.stretto > * { flex: 1; }
+.anteprima { text-align: center; padding: 8px 0; }
+.grande { font-size: 15px; color: var(--mut); }
+.grande b { font-size: 34px; color: var(--ink); letter-spacing: -.02em; }
+.elimina { color: var(--bad); }
+.card .ris { padding: 10px 0; }
+.card .ris + .ris { border-top: 1px solid var(--line); }

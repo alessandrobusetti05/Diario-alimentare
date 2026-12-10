@@ -1,10 +1,11 @@
-// Backup completo (piani + giorni + impostazioni) e conversione dei dati del prototipo.
+// Backup completo (piani, giorni, alimenti personali, pasti salvati, impostazioni)
+// e conversione dei dati del prototipo.
 // Lavora su qualunque archivio che rispetta il contratto (vedi js/dati/archivio-memoria.js).
 import { validaPiano } from './schema.js';
 import { indicePerPiano } from './calcoli.js';
 
 export const FORMATO_BACKUP = 'diario-backup';
-export const VERSIONE_BACKUP = 1;
+export const VERSIONE_BACKUP = 2; // la versione 1 (senza alimenti e pasti salvati) si può ancora ripristinare
 
 /** Legge tutto l'archivio e crea l'oggetto di backup. */
 export async function creaBackup(archivio, adesso = new Date()) {
@@ -14,6 +15,8 @@ export async function creaBackup(archivio, adesso = new Date()) {
     creato: adesso.toISOString(),
     piani: await archivio.leggiPiani(),
     giorni: await archivio.tuttiIGiorni(),
+    alimenti: await archivio.leggiAlimenti(),
+    pastiSalvati: await archivio.leggiPastiSalvati(),
     impostazioni: await archivio.leggiImpostazioni(),
   };
 }
@@ -32,7 +35,7 @@ export function validaBackup(b, alimentiDb = []) {
   const errori = [];
   if (!b || typeof b !== 'object') return ['Il file non contiene un backup.'];
   if (b.formato !== FORMATO_BACKUP) return ['Questo file non è un backup del Diario alimentare.'];
-  if (b.versione !== VERSIONE_BACKUP) return [`Versione del backup non supportata: ${b.versione}.`];
+  if (b.versione !== 1 && b.versione !== VERSIONE_BACKUP) return [`Versione del backup non supportata: ${b.versione}.`];
   if (!Array.isArray(b.piani) || !Array.isArray(b.giorni)) return ['Backup incompleto: mancano piani o giorni.'];
   for (const p of b.piani) {
     const { errori: e } = validaPiano(p, indicePerPiano(p, alimentiDb));
@@ -40,7 +43,14 @@ export function validaBackup(b, alimentiDb = []) {
   }
   for (const g of b.giorni) {
     if (!g || !DATA.test(g.data)) { errori.push(`Giorno con data non valida: ${JSON.stringify(g && g.data)}.`); continue; }
-    if (typeof g.pasti !== 'object' || g.pasti === null) errori.push(`Giorno ${g.data}: pasti mancanti.`);
+    const v1 = typeof g.pasti === 'object' && g.pasti !== null;
+    if (!v1 && !Array.isArray(g.voci)) errori.push(`Giorno ${g.data}: pasti mancanti.`);
+  }
+  for (const a of b.alimenti || []) {
+    if (!a || !a.id || !a.nome || !a.per100 || typeof a.per100.kcal !== 'number') errori.push(`Alimento non valido: ${JSON.stringify(a && (a.nome || a.id))}.`);
+  }
+  for (const p of b.pastiSalvati || []) {
+    if (!p || !p.id || !Array.isArray(p.voci)) errori.push(`Pasto salvato non valido: ${JSON.stringify(p && (p.nome || p.id))}.`);
   }
   return errori;
 }
@@ -54,12 +64,14 @@ export async function ripristinaBackup(archivio, b, { modo = 'sostituisci' } = {
   if (modo === 'sostituisci') await archivio.svuota();
   for (const p of b.piani) await archivio.salvaPiano(p);
   for (const g of b.giorni) await archivio.salvaGiorno(g);
+  for (const a of b.alimenti || []) await archivio.salvaAlimento(a);
+  for (const p of b.pastiSalvati || []) await archivio.salvaPastoSalvato(p);
   if (modo === 'sostituisci') await archivio.salvaImpostazioni(b.impostazioni || {});
   else {
     const attuali = await archivio.leggiImpostazioni();
     await archivio.salvaImpostazioni({ ...b.impostazioni, ...attuali });
   }
-  return { piani: b.piani.length, giorni: b.giorni.length };
+  return { piani: b.piani.length, giorni: b.giorni.length, alimenti: (b.alimenti || []).length, pastiSalvati: (b.pastiSalvati || []).length };
 }
 
 // ---------------------------------------------------------------------------------------------

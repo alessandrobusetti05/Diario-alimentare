@@ -11,6 +11,12 @@
 //   eliminaPiano(id)
 //   leggiImpostazioni()          → oggetto (vuoto se mai salvate)
 //   salvaImpostazioni(oggetto)
+//   leggiAlimenti()              → alimenti personali ("i miei alimenti")
+//   salvaAlimento(alimento)      → salva (chiave: alimento.id)
+//   eliminaAlimento(id)
+//   leggiPastiSalvati()          → pasti salvati
+//   salvaPastoSalvato(pasto)     → salva (chiave: pasto.id)
+//   eliminaPastoSalvato(id)
 //   svuota()                     → cancella tutto (usato dal ripristino "sostituisci")
 // Una futura sincronizzazione sarà un altro adattatore con le stesse funzioni.
 
@@ -19,6 +25,8 @@ const copia = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
 export function creaArchivioMemoria() {
   const giorni = new Map();
   const piani = new Map();
+  const alimenti = new Map();
+  const pastiSalvati = new Map();
   let impostazioni = {};
 
   return {
@@ -35,6 +43,12 @@ export function creaArchivioMemoria() {
     async eliminaPiano(id) { piani.delete(id); },
     async leggiImpostazioni() { return copia(impostazioni); },
     async salvaImpostazioni(i) { impostazioni = copia(i); },
-    async svuota() { giorni.clear(); piani.clear(); impostazioni = {}; },
+    async leggiAlimenti() { return [...alimenti.values()].map(copia); },
+    async salvaAlimento(a) { alimenti.set(a.id, copia(a)); },
+    async eliminaAlimento(id) { alimenti.delete(id); },
+    async leggiPastiSalvati() { return [...pastiSalvati.values()].map(copia); },
+    async salvaPastoSalvato(p) { pastiSalvati.set(p.id, copia(p)); },
+    async eliminaPastoSalvato(id) { pastiSalvati.delete(id); },
+    async svuota() { giorni.clear(); piani.clear(); alimenti.clear(); pastiSalvati.clear(); impostazioni = {}; },
   };
 }

@@ -131,30 +131,55 @@ Stesso formato del database [`data/alimenti.json`](../data/alimenti.json):
 - `libera: true`: alimento a quantità libera e 0 kcal (verdura consentita).
 - `fonte`: chiave di `fonti` nel database; ogni numero deve poter essere ricondotto alla sua fonte.
 
-## Registro di una giornata
+## Registro di una giornata (versione 2, "conta macro")
+
+Dalla versione 0.2.0 il diario non registra più le opzioni del piano ma i singoli alimenti, sezione per sezione.
+Il piano serve solo per i **suggerimenti**: sotto ogni sezione si vedono per primi gli alimenti che prevede.
 
 ```json
-{ "data": "2026-12-10", "piano": "piano-esempio", "giornata": "normale", "allenamento": true,
-  "pasti": {
-    "pranzo": { "opzione": "1", "scelte": [2, 0, 0, 0] },
-    "cena-libera": { "opzione": "P", "kcal": 1000 }
-  },
-  "extra": [ { "id": "x1", "nome": "Gelato", "kcal": 200, "p": 3, "c": 25, "g": 9 } ],
-  "acqua": 6 }
+{ "data": "2026-12-11", "versione": 2, "acqua": 6,
+  "voci": [
+    { "id": "v1", "pasto": "colazione", "nome": "Latte parzialmente scremato", "marca": "Granarolo",
+      "alimento": "u-latte", "grammi": 250,
+      "per100": { "kcal": 50, "p": 3.4, "c": 4.9, "g": 1.6 }, "macro": { "kcal": 125, "p": 8.5, "c": 12.3, "g": 4 } },
+    { "id": "v2", "pasto": "colazione", "nome": "Fette biscottate", "alimento": "fette-biscottate",
+      "pezzi": 3, "unita": { "nome": "fetta", "grammi": 8 }, "per100": { ... }, "macro": { ... } },
+    { "id": "v3", "pasto": "pranzo", "nome": "Toast al bar", "occhio": true, "macro": { "kcal": 350, "p": 15, "c": 0, "g": 0 } }
+  ] }
 ```
 
-- `piano`: il piano con cui è stato registrato il giorno (cambiando piano, i giorni passati non cambiano).
-- `scelte`: per ogni parte dell'opzione, l'indice della scelta fatta (mancante = la prima).
-- `kcal`: solo per le opzioni `libera`, la stima modificata.
-- `extra`: alimenti fuori piano. `acqua`: bicchieri da 250 ml.
+- `pasto`: sezione del diario: `colazione`, `spuntino-mattina`, `pranzo`, `merenda`, `pre-allenamento`, `cena`, `dopocena`, `altro`.
+- `per100` è una **copia** dei valori dell'alimento al momento della registrazione: correggere l'alimento dopo non cambia i giorni passati. `macro` = `per100` × grammi / 100.
+- `pezzi` + `unita` al posto di `grammi` per le porzioni ("3 fette").
+- `occhio: true`: voce scritta a mano, solo `nome` e `macro`.
+- `acqua`: bicchieri da 250 ml.
+
+I pasti del piano finiscono nelle sezioni in base a `momento`; gli spuntini prima del pranzo vanno in "spuntino mattina", quelli dopo in "spuntino pomeriggio" (o "pre-allenamento" se hanno `condizione: "allenamento"`). Vedi `js/core/diario.js`.
+
+I giorni della versione 1 (`pasti` con le opzioni scelte ed `extra`) vengono convertiti in automatico all'avvio: ogni alimento dell'opzione diventa una voce, gli extra diventano voci "a occhio" nella sezione "altro".
+
+## Alimenti personali ("i miei alimenti")
+
+```json
+{ "id": "u-…", "nome": "Skyr bianco", "marca": "Fage", "per100": { "kcal": 63, "p": 11, "c": 4, "g": 0.2 },
+  "unita": { "nome": "vasetto", "grammi": 150 }, "sostituisce": "skyr" }
+```
+
+`sostituisce` (facoltativo): l'alimento di base che questo corregge; da quel momento il suggerimento del piano usa questi valori.
+
+## Pasti salvati
+
+`{ "id": "m…", "nome": "Colazione solita", "voci": [ ... ] }`: voci come sopra, senza `id` e `pasto`. Si aggiungono a qualunque sezione.
 
 ## Backup
 
 File `diario-backup-AAAA-MM-GG.json`:
 
 ```json
-{ "formato": "diario-backup", "versione": 1, "creato": "2026-12-10T20:15:00.000Z",
-  "piani": [ ... ], "giorni": [ ... ], "impostazioni": { "pianoAttivo": "piano-esempio", "obiettivo": null } }
+{ "formato": "diario-backup", "versione": 2, "creato": "2026-12-11T20:15:00.000Z",
+  "piani": [ ... ], "giorni": [ ... ], "alimenti": [ ... ], "pastiSalvati": [ ... ],
+  "impostazioni": { "pianoAttivo": "piano-esempio", "obiettivo": { "kcal": 2200, "p": 130, "c": 260, "g": 70 }, "preferiti": [ "u-…" ] } }
 ```
 
-`impostazioni.obiettivo`, se presente, è l'obiettivo personale `{ kcal, p, c, g }` e vince sulla stima.
+I backup della versione 1 (senza `alimenti` e `pastiSalvati`) si ripristinano ancora; i loro giorni vengono convertiti.
+`impostazioni.obiettivo`, se presente, è l'obiettivo personale e vince sull'obiettivo (o la stima) del piano.

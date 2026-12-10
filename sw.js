@@ -1,6 +1,6 @@
 // Service worker: salva i file dell'app sul telefono così funziona anche senza rete.
 // IMPORTANTE: a ogni rilascio aumentare VERSIONE, altrimenti i telefoni tengono i file vecchi.
-const VERSIONE = '0.1.0';
+const VERSIONE = '0.2.0';
 const CACHE = 'diario-' + VERSIONE;
 
 // Tutti i file necessari per aprire l'app offline (percorsi relativi: funziona anche in /nome-repo/).
@@ -13,14 +13,15 @@ const FILE_APP = [
   'js/app.js',
   'js/core/backup.js',
   'js/core/calcoli.js',
+  'js/core/diario.js',
   'js/core/giorni.js',
-  'js/core/regole.js',
   'js/core/schema.js',
   'js/dati/archivio-indexeddb.js',
   'js/dati/archivio-memoria.js',
   'js/ui/comune.js',
   'js/ui/impostazioni.js',
   'js/ui/oggi.js',
+  'js/ui/pannello.js',
   'js/ui/settimana.js',
   'js/ui/stato.js',
   'data/alimenti.json',

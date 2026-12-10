@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { creaArchivioMemoria } from '../js/dati/archivio-memoria.js';
 import { creaBackup, validaBackup, ripristinaBackup, nomeFileBackup, ePrototipo, convertiPrototipo } from '../js/core/backup.js';
 import { calcolaGiornata, indicePerPiano } from '../js/core/calcoli.js';
+import { convertiGiornoV1, totali } from '../js/core/diario.js';
 import { alimentiDb, leggiJson, esiste } from './aiuto.mjs';
 
 const db = alimentiDb().alimenti;
@@ -16,6 +17,8 @@ async function archivioPieno() {
   await a.salvaGiorno(giorno('2026-12-07'));
   await a.salvaGiorno(giorno('2026-12-10', { acqua: 8 }));
   await a.salvaImpostazioni({ pianoAttivo: esempio.id, obiettivo: null });
+  await a.salvaAlimento({ id: 'u-skyr', nome: 'Skyr', marca: 'Prova', per100: { kcal: 63, p: 11, c: 4, g: 0.2 }, unita: { nome: 'vasetto', grammi: 150 } });
+  await a.salvaPastoSalvato({ id: 'm1', nome: 'Colazione solita', voci: [{ nome: 'Skyr', alimento: 'u-skyr', grammi: 150, per100: { kcal: 63, p: 11, c: 4, g: 0.2 }, macro: { kcal: 94.5, p: 16.5, c: 6, g: 0.3 } }] });
   return a;
 }
 
@@ -51,10 +54,33 @@ test('backup: andata e ritorno senza perdere nulla', async () => {
   const nuovo = creaArchivioMemoria();
   await nuovo.salvaGiorno(giorno('2020-01-01')); // sarà cancellato dal ripristino "sostituisci"
   const r = await ripristinaBackup(nuovo, JSON.parse(JSON.stringify(b)));
-  assert.deepEqual(r, { piani: 1, giorni: 3 });
+  assert.deepEqual(r, { piani: 1, giorni: 3, alimenti: 1, pastiSalvati: 1 });
   assert.deepEqual(await nuovo.tuttiIGiorni(), await a.tuttiIGiorni());
   assert.deepEqual(await nuovo.leggiPiani(), await a.leggiPiani());
   assert.deepEqual(await nuovo.leggiImpostazioni(), await a.leggiImpostazioni());
+  assert.deepEqual(await nuovo.leggiAlimenti(), await a.leggiAlimenti());
+  assert.deepEqual(await nuovo.leggiPastiSalvati(), await a.leggiPastiSalvati());
+});
+
+test('backup: quelli della versione precedente (senza alimenti) si ripristinano ancora', async () => {
+  const b = await creaBackup(await archivioPieno());
+  b.versione = 1;
+  delete b.alimenti;
+  delete b.pastiSalvati;
+  assert.deepEqual(validaBackup(b, db), []);
+  const a = creaArchivioMemoria();
+  const r = await ripristinaBackup(a, b);
+  assert.deepEqual(r, { piani: 1, giorni: 3, alimenti: 0, pastiSalvati: 0 });
+});
+
+test('backup: alimenti e pasti salvati non validi vengono segnalati', async () => {
+  const b = await creaBackup(await archivioPieno());
+  b.alimenti.push({ id: 'u-x', nome: 'Senza valori' });
+  b.pastiSalvati.push({ id: 'm2', nome: 'Rotto' });
+  const errori = validaBackup(b, db);
+  assert.equal(errori.length, 2);
+  assert.match(errori[0], /Alimento non valido: "Senza valori"/);
+  assert.match(errori[1], /Pasto salvato non valido: "Rotto"/);
 });
 
 test('backup: ripristino "unisci" tiene i dati attuali', async () => {
@@ -71,11 +97,12 @@ test('backup: file non validi vengono rifiutati con un messaggio chiaro', () => 
   assert.match(validaBackup(null)[0], /non contiene un backup/);
   assert.match(validaBackup({ formato: 'diario-piano' })[0], /non è un backup/);
   assert.match(validaBackup({ formato: 'diario-backup', versione: 9 })[0], /Versione/);
-  const rotto = { formato: 'diario-backup', versione: 1, piani: [{ ...esempio, pasti: [] }], giorni: [{ data: '10/12/2026', pasti: {} }] };
+  const rotto = { formato: 'diario-backup', versione: 2, piani: [{ ...esempio, pasti: [] }], giorni: [{ data: '10/12/2026', voci: [] }, { data: '2026-12-10' }] };
   const errori = validaBackup(rotto, db);
-  assert.equal(errori.length, 2);
+  assert.equal(errori.length, 3);
   assert.match(errori[0], /Piano "Piano di esempio/);
   assert.match(errori[1], /data non valida/);
+  assert.match(errori[2], /2026-12-10: pasti mancanti/);
 });
 
 // ---- Conversione dei dati del prototipo ----
@@ -119,4 +146,12 @@ test('converte i giorni del prototipo nel piano reale', { skip: !pianoReale && '
   const indice = indicePerPiano(pianoReale, db);
   const kcal = calcolaGiornata(pianoReale, piz, indice).macro.kcal;
   assert.ok(kcal > 1100, `kcal ${kcal}`);
+
+  // e passano al nuovo diario con le stesse calorie, alimento per alimento
+  for (const g of giorni) {
+    const prima = calcolaGiornata(pianoReale, g, indice).macro.kcal + g.extra.reduce((s, x) => s + x.kcal, 0);
+    const { giorno: nuovo, avvisi: a2 } = convertiGiornoV1(g, pianoReale, db);
+    assert.deepEqual(a2, []);
+    assert.ok(Math.abs(totali(nuovo).giorno.kcal - prima) < 1, `${g.data}: ${totali(nuovo).giorno.kcal} invece di ${prima}`);
+  }
 });

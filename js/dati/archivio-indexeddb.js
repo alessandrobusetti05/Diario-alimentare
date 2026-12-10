@@ -2,7 +2,7 @@
 // Stesse funzioni dell'archivio in memoria: vedi il contratto in archivio-memoria.js.
 
 const NOME_DB = 'diario-alimentare';
-const VERSIONE_DB = 1;
+const VERSIONE_DB = 2;
 
 /** Trasforma una richiesta IndexedDB in una Promise. */
 const promessa = (req) => new Promise((ok, ko) => {
@@ -19,6 +19,9 @@ function apriDb() {
       if (!db.objectStoreNames.contains('giorni')) db.createObjectStore('giorni', { keyPath: 'data' });
       if (!db.objectStoreNames.contains('piani')) db.createObjectStore('piani', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('impostazioni')) db.createObjectStore('impostazioni');
+      // Versione 2: alimenti personali e pasti salvati
+      if (!db.objectStoreNames.contains('alimenti')) db.createObjectStore('alimenti', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('pastiSalvati')) db.createObjectStore('pastiSalvati', { keyPath: 'id' });
     };
     req.onsuccess = () => ok(req.result);
     req.onerror = () => ko(req.error);
@@ -51,8 +54,14 @@ export async function creaArchivioIndexedDB() {
     eliminaPiano: (id) => usa('piani', 'readwrite', (s) => promessa(s.delete(id))).then(() => {}),
     leggiImpostazioni: () => usa('impostazioni', 'readonly', (s) => promessa(s.get('impostazioni'))).then((i) => i ?? {}),
     salvaImpostazioni: (i) => usa('impostazioni', 'readwrite', (s) => promessa(s.put(i, 'impostazioni'))).then(() => {}),
+    leggiAlimenti: () => usa('alimenti', 'readonly', (s) => promessa(s.getAll())),
+    salvaAlimento: (a) => usa('alimenti', 'readwrite', (s) => promessa(s.put(a))).then(() => {}),
+    eliminaAlimento: (id) => usa('alimenti', 'readwrite', (s) => promessa(s.delete(id))).then(() => {}),
+    leggiPastiSalvati: () => usa('pastiSalvati', 'readonly', (s) => promessa(s.getAll())),
+    salvaPastoSalvato: (p) => usa('pastiSalvati', 'readwrite', (s) => promessa(s.put(p))).then(() => {}),
+    eliminaPastoSalvato: (id) => usa('pastiSalvati', 'readwrite', (s) => promessa(s.delete(id))).then(() => {}),
     svuota: async () => {
-      for (const nome of ['giorni', 'piani', 'impostazioni']) await usa(nome, 'readwrite', (s) => promessa(s.clear()));
+      for (const nome of ['giorni', 'piani', 'impostazioni', 'alimenti', 'pastiSalvati']) await usa(nome, 'readwrite', (s) => promessa(s.clear()));
     },
   };
 }

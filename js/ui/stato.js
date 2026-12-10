@@ -1,63 +1,68 @@
 // Stato dell'app e operazioni che modificano i dati (sempre passando dall'archivio).
-import { indicePerPiano, obiettivoGiornata, calcolaGiornata, somma, ZERO } from '../core/calcoli.js';
-import { nuovoGiorno, oggi } from '../core/giorni.js';
+import { aggiungiGiorni, oggi } from '../core/giorni.js';
+import { indiceCompleto, nuovoGiornoDiario, obiettivoDiario, recenti, totali } from '../core/diario.js';
 
 export const S = {
   archivio: null,
   fonti: {},          // fonti dei valori nutrizionali (dal database alimenti)
-  alimenti: [],       // database alimenti
-  piani: new Map(),   // id → piano
-  impostazioni: {},   // { pianoAttivo, obiettivo }
+  alimenti: [],       // database alimenti di base (sola lettura)
+  piani: new Map(),   // id → piano (serve per i suggerimenti)
+  miei: [],           // alimenti personali
+  pastiSalvati: [],
+  recenti: [],        // [{ alimento, grammi | pezzi }]
+  impostazioni: {},   // { pianoAttivo, obiettivo, preferiti: [id], avviato }
   data: oggi(),       // giorno mostrato in "Oggi"
-  giorno: null,       // registro del giorno mostrato (null = non ancora registrato)
+  giorno: null,       // registro del giorno mostrato (null = ancora vuoto)
+  ieri: null,         // registro del giorno prima (per "copia da ieri")
   scheda: 'oggi',     // oggi | settimana | impostazioni
   settimana: 0,       // 0 = questa settimana, -1 = scorsa, …
-  aperto: null,       // pasto aperto nella fisarmonica
-  dettaglio: null,    // pasto di cui si vede "da dove viene"
+  pannello: null,     // pannello aperto (aggiungi / quantità / a occhio / alimento), vedi pannello.js
+  salvaPasto: null,   // sezione di cui si sta salvando il pasto
   conferma: null,     // azione in attesa di secondo tocco (es. 'azzera')
   messaggio: null,    // { tipo: 'ok' | 'errore', testo, righe? }
+  scorri: null,       // posizione da ripristinare al prossimo disegno
 };
 
-const indici = new Map();
-/** Indice degli alimenti per un piano (database + alimenti del piano), con cache. */
-export function indiceDi(piano) {
-  if (!indici.has(piano.id)) indici.set(piano.id, indicePerPiano(piano, S.alimenti));
-  return indici.get(piano.id);
+let indice = null;
+/** Tutti gli alimenti utilizzabili (base + piani + personali), id → alimento. */
+export function indiceAlimenti() {
+  if (!indice) indice = indiceCompleto(S.alimenti, [...S.piani.values()], S.miei);
+  return indice;
 }
-export const dimenticaIndice = (id) => indici.delete(id);
+const dimenticaIndice = () => { indice = null; };
 
 export const pianoAttivo = () => S.piani.get(S.impostazioni.pianoAttivo) || S.piani.values().next().value || null;
 
-/** Il piano con cui è registrato un giorno (se è stato eliminato, quello attivo). */
-export const pianoDi = (registro) => (registro && S.piani.get(registro.piano)) || pianoAttivo();
+/** Registro del giorno mostrato: quello salvato oppure uno nuovo, vuoto. */
+export const giornoMostrato = () => S.giorno || nuovoGiornoDiario(S.data);
 
-/** Registro del giorno mostrato: quello salvato oppure uno nuovo, vuoto, col piano attivo. */
-export const giornoMostrato = () => S.giorno || nuovoGiorno(S.data, pianoAttivo());
+export const obiettivo = () => obiettivoDiario(S.impostazioni.obiettivo, pianoAttivo(), S.alimenti);
 
-/** Totali e obiettivo di un registro. */
-export function riepilogo(registro) {
-  const piano = pianoDi(registro);
-  const indice = indiceDi(piano);
-  const calcolo = calcolaGiornata(piano, registro, indice);
-  const extra = somma(...(registro.extra || []).map((x) => ({ kcal: x.kcal, p: x.p, c: x.c, g: x.g })), ZERO);
-  const personale = S.impostazioni.obiettivo;
-  const obiettivo = personale && personale.kcal
-    ? { macro: { ...personale }, fonte: 'personale' }
-    : obiettivoGiornata(piano, registro.giornata, registro, indice);
-  return { piano, indice, calcolo, totale: somma(calcolo.macro, extra), obiettivo };
-}
+/** Totali del giorno e per sezione, con l'obiettivo. */
+export const riepilogo = (registro) => ({ ...totali(registro), obiettivo: obiettivo() });
 
-/** Carica dall'archivio piani, impostazioni e il giorno mostrato. */
+export const ePreferito = (id) => (S.impostazioni.preferiti || []).includes(id);
+
+/** Carica dall'archivio tutto ciò che serve all'avvio (o dopo un ripristino). */
 export async function caricaTutto() {
   S.piani = new Map((await S.archivio.leggiPiani()).map((p) => [p.id, p]));
-  indici.clear();
+  S.miei = await S.archivio.leggiAlimenti();
+  S.pastiSalvati = await S.archivio.leggiPastiSalvati();
   S.impostazioni = await S.archivio.leggiImpostazioni();
+  dimenticaIndice();
+  await aggiornaRecenti();
   await caricaGiorno(S.data);
+}
+
+export async function aggiornaRecenti() {
+  const giorni = await S.archivio.giorniTra(aggiungiGiorni(oggi(), -60), aggiungiGiorni(oggi(), 1));
+  S.recenti = recenti(giorni);
 }
 
 export async function caricaGiorno(data) {
   S.data = data;
   S.giorno = await S.archivio.leggiGiorno(data);
+  S.ieri = await S.archivio.leggiGiorno(aggiungiGiorni(data, -1));
 }
 
 /**
@@ -70,6 +75,7 @@ export async function modificaGiorno(fn) {
   g.aggiornato = new Date().toISOString();
   S.giorno = g;
   await S.archivio.salvaGiorno(g);
+  await aggiornaRecenti();
 }
 
 export async function salvaImpostazioni(modifiche) {
@@ -81,6 +87,29 @@ export async function salvaImpostazioni(modifiche) {
 export async function aggiungiPiano(piano) {
   await S.archivio.salvaPiano(piano);
   S.piani.set(piano.id, piano);
-  dimenticaIndice(piano.id);
-  await salvaImpostazioni({ pianoAttivo: piano.id });
+  dimenticaIndice();
+  await salvaImpostazioni({ pianoAttivo: piano.id, avviato: true });
+}
+
+/** Salva (crea o aggiorna) un alimento personale. */
+export async function salvaMioAlimento(a) {
+  await S.archivio.salvaAlimento(a);
+  S.miei = [...S.miei.filter((x) => x.id !== a.id), a];
+  dimenticaIndice();
+}
+
+export async function eliminaMioAlimento(id) {
+  await S.archivio.eliminaAlimento(id);
+  S.miei = S.miei.filter((x) => x.id !== id);
+  dimenticaIndice();
+}
+
+export async function salvaPastoSalvato(p) {
+  await S.archivio.salvaPastoSalvato(p);
+  S.pastiSalvati = [...S.pastiSalvati.filter((x) => x.id !== p.id), p];
+}
+
+export async function eliminaPastoSalvato(id) {
+  await S.archivio.eliminaPastoSalvato(id);
+  S.pastiSalvati = S.pastiSalvati.filter((x) => x.id !== id);
 }

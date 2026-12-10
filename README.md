@@ -1,10 +1,11 @@
 # Diario alimentare
 
-Web app (PWA) per iPhone per registrare i pasti seguendo il proprio piano alimentare: si spuntano le opzioni mangiate e l'app calcola calorie e macro.
+Web app (PWA) per iPhone per contare calorie e macro: si aggiungono gli alimenti pasto per pasto e l'app fa i totali della giornata. Se si carica il piano alimentare, sotto ogni pasto compaiono per primi gli alimenti che prevede.
 
 - **I dati restano sul telefono** (IndexedDB). Nessun account, nessun server.
 - Funziona **offline** una volta aggiunta alla schermata Home.
-- Ognuno carica **il proprio piano**: nel repository c'è solo un piano di esempio inventato.
+- Alimenti personali (dall'etichetta), aggiunte "a occhio", pasti salvati, copia da ieri.
+- Ognuno carica **il proprio piano** (facoltativo): nel repository c'è solo un piano di esempio inventato.
 
 ## Come si usa su iPhone
 
@@ -14,13 +15,15 @@ Web app (PWA) per iPhone per registrare i pasti seguendo il proprio piano alimen
 
 ## Sviluppo
 
-Serve [Node.js](https://nodejs.org) (versione LTS). Nessuna dipendenza da installare.
+Serve [Node.js](https://nodejs.org) (versione LTS). L'app non ha dipendenze; per i test nel browser: `npm install` e `npx playwright install webkit`.
 
 ```bash
 npm run serve   # avvia l'app su http://localhost:8080
 npm test        # esegue i test
+npm run test:e2e  # test nel browser (Playwright, WebKit con profilo iPhone)
 ```
 
+Si lavora sul ramo `sviluppo`; `main` (pubblicato su GitHub Pages) riceve solo i rilasci.
 A ogni rilascio aumentare `VERSIONE` in `sw.js` (e `version` in `package.json`), altrimenti i telefoni continuano a usare i file salvati.
 
 ## Privacy
