@@ -76,6 +76,7 @@ export function validaPiano(piano, indiceAlimenti = new Map()) {
       else if (idOpzioni.has(opz.id)) errore(nomeOpz, `Id dell'opzione ripetuto: "${opz.id}".`);
       idOpzioni.add(opz.id);
       if (!eTesto(opz.nome)) errore(nomeOpz, 'Manca il nome dell\'opzione.');
+      if (opz.libera != null && typeof opz.libera !== 'boolean') errore(nomeOpz, '"libera" deve essere true o false.');
       for (const c of opz.categorie || []) categorieUsate.add(c);
       if (!Array.isArray(opz.parti) || opz.parti.length === 0) {
         errore(nomeOpz, 'L\'opzione non ha parti.');

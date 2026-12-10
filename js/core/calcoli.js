@@ -92,12 +92,21 @@ export function scelteEffettive(opzione, selezione) {
  * Calcola un'opzione con le scelte indicate.
  * @returns {{ macro, voci: Array }} macro totali e dettaglio voce per voce
  */
-export function calcolaOpzione(opzione, selezione, indice) {
-  const voci = [];
+export function calcolaOpzione(opzione, selezione = {}, indice) {
+  let voci = [];
   for (const scelta of scelteEffettive(opzione, selezione)) {
     for (const voce of scelta.voci) voci.push(calcolaVoce(voce, indice));
   }
-  return { macro: somma(...voci.map((v) => v.macro)), voci };
+  let macro = somma(...voci.map((v) => v.macro));
+
+  // Pasto libero (es. pizza): la stima in kcal è modificabile; macro e voci si scalano in proporzione.
+  const stima = selezione.kcal;
+  if (opzione.libera && typeof stima === 'number' && stima > 0 && macro.kcal > 0) {
+    const f = stima / macro.kcal;
+    voci = voci.map((v) => ({ ...v, grammi: v.grammi * f, macro: scala(v.macro, f), stimata: true }));
+    macro = scala(macro, f);
+  }
+  return { macro, voci };
 }
 
 /**

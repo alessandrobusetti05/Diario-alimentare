@@ -1,20 +1,38 @@
 // Service worker: salva i file dell'app sul telefono così funziona anche senza rete.
 // IMPORTANTE: a ogni rilascio aumentare VERSIONE, altrimenti i telefoni tengono i file vecchi.
-const VERSIONE = '0.0.2';
+const VERSIONE = '0.1.0';
 const CACHE = 'diario-' + VERSIONE;
 
 // Tutti i file necessari per aprire l'app offline (percorsi relativi: funziona anche in /nome-repo/).
+// Un test controlla che qui ci siano tutti i file di js/, css/, data/ e icons/.
 const FILE_APP = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/app.css',
   'js/app.js',
+  'js/core/backup.js',
+  'js/core/calcoli.js',
+  'js/core/giorni.js',
+  'js/core/regole.js',
+  'js/core/schema.js',
+  'js/dati/archivio-indexeddb.js',
+  'js/dati/archivio-memoria.js',
+  'js/ui/comune.js',
+  'js/ui/impostazioni.js',
+  'js/ui/oggi.js',
+  'js/ui/settimana.js',
+  'js/ui/stato.js',
+  'data/alimenti.json',
+  'data/piano-esempio.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
 ];
+
+// Sul PC di sviluppo prima la rete (si vedono subito le modifiche), sul telefono prima la copia salvata.
+const SVILUPPO = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE_APP)));
@@ -35,17 +53,16 @@ self.addEventListener('message', (event) => {
   if (event.data === 'versione') event.source.postMessage({ versione: VERSIONE });
 });
 
-// Prima la copia salvata (veloce e offline), altrimenti la rete.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((salvata) => {
-      if (salvata) return salvata;
-      return fetch(req).catch(() =>
-        // offline e pagina non in cache: mostra comunque l'app
-        req.mode === 'navigate' ? caches.match('index.html') : Response.error()
-      );
-    })
-  );
+  const dallaCache = () => caches.match(req, { ignoreSearch: true });
+  // offline e pagina non in cache: mostra comunque l'app
+  const ripiego = () => (req.mode === 'navigate' ? caches.match('index.html') : Response.error());
+
+  if (SVILUPPO) {
+    event.respondWith(fetch(req).catch(() => dallaCache().then((r) => r || ripiego())));
+    return;
+  }
+  event.respondWith(dallaCache().then((salvata) => salvata || fetch(req).catch(ripiego)));
 });

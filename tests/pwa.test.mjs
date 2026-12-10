@@ -1,7 +1,7 @@
 // Controlli sulla PWA: se uno di questi fallisce, l'app offline o l'installazione non funzionano.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const RADICE = resolve(import.meta.dirname, '..');
@@ -13,6 +13,19 @@ test('ogni file della cache del service worker esiste', () => {
   const file = [...elenco.matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((f) => f !== './');
   assert.ok(file.length > 0);
   for (const f of file) assert.ok(existsSync(join(RADICE, f)), `manca ${f}`);
+});
+
+test('il service worker salva per l\'offline tutti i file dell\'app', () => {
+  const elenco = leggi('sw.js').match(/const FILE_APP = \[([\s\S]*?)\];/)[1];
+  const inCache = new Set([...elenco.matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  const mancanti = [];
+  for (const cartella of ['js', 'css', 'data', 'icons']) {
+    for (const f of readdirSync(join(RADICE, cartella), { recursive: true })) {
+      const rel = `${cartella}/${String(f).replaceAll('\\', '/')}`;
+      if (statSync(join(RADICE, rel)).isFile() && !inCache.has(rel)) mancanti.push(rel);
+    }
+  }
+  assert.deepEqual(mancanti, [], 'aggiungere questi file a FILE_APP in sw.js');
 });
 
 test('il manifest è valido e le sue icone esistono', () => {
@@ -36,6 +49,6 @@ test('la versione nel service worker coincide con package.json', () => {
 });
 
 test('i percorsi sono relativi (funziona anche in /nome-repo/ su GitHub Pages)', () => {
-  const testi = [leggi('index.html'), leggi('manifest.webmanifest'), leggi('sw.js'), leggi('js/app.js')];
+  const testi = [leggi('index.html'), leggi('manifest.webmanifest'), leggi('sw.js'), leggi('js/app.js'), leggi('js/ui/impostazioni.js')];
   for (const t of testi) assert.doesNotMatch(t, /["'`]\/(?!\/)[a-z]/i, 'trovato un percorso che inizia con /');
 });

@@ -59,6 +59,7 @@ Più pasti possono avere lo stesso `nome` e `momento` (es. "Pranzo" normale e "P
 | `nome` | testo | sì | Nome breve, es. `"Legumi"` |
 | `nota` | testo | no | Testo originale o spiegazioni |
 | `categorie` | lista di testi | no | Categorie dell'intera opzione (es. piadina: `["piadina","affettato","formaggio"]`) |
+| `libera` | `true` | no | Pasto libero (pizza…): le sue voci sono una stima e l'utente può cambiare le kcal; macro in proporzione |
 | `parti` | lista di [Parte](#parte) | sì | Almeno una |
 
 ## Parte
@@ -130,11 +131,30 @@ Stesso formato del database [`data/alimenti.json`](../data/alimenti.json):
 - `libera: true`: alimento a quantità libera e 0 kcal (verdura consentita).
 - `fonte`: chiave di `fonti` nel database; ogni numero deve poter essere ricondotto alla sua fonte.
 
-## Registro di una giornata (anticipazione della Fase 2)
+## Registro di una giornata
 
 ```json
-{ "giornata": "normale", "allenamento": true,
-  "pasti": { "pranzo": { "opzione": "1", "scelte": [2, 0, 0, 0] } } }
+{ "data": "2026-12-10", "piano": "piano-esempio", "giornata": "normale", "allenamento": true,
+  "pasti": {
+    "pranzo": { "opzione": "1", "scelte": [2, 0, 0, 0] },
+    "cena-libera": { "opzione": "P", "kcal": 1000 }
+  },
+  "extra": [ { "id": "x1", "nome": "Gelato", "kcal": 200, "p": 3, "c": 25, "g": 9 } ],
+  "acqua": 6 }
 ```
 
-`scelte` indica, per ogni parte dell'opzione, l'indice della scelta fatta (mancante = la prima).
+- `piano`: il piano con cui è stato registrato il giorno (cambiando piano, i giorni passati non cambiano).
+- `scelte`: per ogni parte dell'opzione, l'indice della scelta fatta (mancante = la prima).
+- `kcal`: solo per le opzioni `libera`, la stima modificata.
+- `extra`: alimenti fuori piano. `acqua`: bicchieri da 250 ml.
+
+## Backup
+
+File `diario-backup-AAAA-MM-GG.json`:
+
+```json
+{ "formato": "diario-backup", "versione": 1, "creato": "2026-12-10T20:15:00.000Z",
+  "piani": [ ... ], "giorni": [ ... ], "impostazioni": { "pianoAttivo": "piano-esempio", "obiettivo": null } }
+```
+
+`impostazioni.obiettivo`, se presente, è l'obiettivo personale `{ kcal, p, c, g }` e vince sulla stima.

@@ -153,7 +153,7 @@
       "id": "cena-libera", "nome": "Cena", "momento": "cena",
       "nota": "Pasto libero: la stima è modificabile.",
       "opzioni": [
-        { "id": "P", "nome": "Pizza o pasto libero", "parti": [ { "scelte": [ { "nome": "1 pizza margherita (stima)", "voci": [ { "alimento": "pizza", "pezzi": 1 } ] } ] } ] }
+        { "id": "P", "nome": "Pizza o pasto libero", "libera": true, "parti": [ { "scelte": [ { "nome": "1 pizza margherita (stima)", "voci": [ { "alimento": "pizza", "pezzi": 1 } ] } ] } ] }
       ]
     }
   ],
